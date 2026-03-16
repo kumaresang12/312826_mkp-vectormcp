@@ -1,0 +1,218 @@
+# Default values for <Enter the Tool Name here>.
+# This is a YAML-formatted file.
+# Declare variables to be passed into your templates.
+
+#below are global variables declared in the same way for most of the tools
+
+global:
+  image:
+    repository: ""
+  dns:
+    enabled: false
+  tls:
+    secret: ""
+  ingress:
+    host: ""
+  storageClass: "ebs"
+  serveAshttps: ""
+  secret_data:
+    AZURE_OPENAI_API_KEY: ""
+    AZURE_OPENAI_API_VERSION: ""
+    AZURE_OPENAI_EMBEDDING_DEPLOYMENT: ""
+    AZURE_OPENAI_ENDPOINT: ""
+    MILVUS_PASSWORD: ""
+    MILVUS_USER: ""
+  config:
+    enable: true
+    MILVUS_HOST: ""
+    MILVUS_PORT: ""
+
+deployment:
+  # Annotations to add to deployment
+  annotations: {}
+  replicaCount: 1
+image:
+  registry: aiindevops.azurecr.io/aiindevops/
+  repository: genaiagents/
+  name: cvescan
+  tag: mcpfive
+  pullPolicy: Always
+ # Overrides the image tag whose default is the chart appVersion.
+
+api_base_path: "/milvusmcp(/|$)(.*)"
+
+imagePullSecrets:
+- name: acr-regcred
+nameOverride: ""
+fullnameOverride: ""
+
+##########PVC Fields################
+
+defaultstorageClass: "ebs"
+
+persistence:
+  enabled: false
+  # Annotations to add to pvc
+  annotations: {}
+  name: test-pvc-f
+  size: 5Gi
+  accessModes: ReadWriteOnce
+
+customPersistence:
+  enabled: false
+
+customPersistencefields: {}
+
+##########Init-Containers fields##############
+
+initcontainers:
+  enabled: false 
+initcontainersfields:
+  - name: wait-for-db
+    image: busybox:1.28
+    command: ["sh", "-c", "until nc -z \t {{- .Values.global.config.PGSQL_HOST }} 5432 > /dev/null; do echo Waiting for database.; sleep 2; done;"]
+
+##########Container ENV Values derived from Configmaps and secrets#############
+
+configmapEnvFrom:
+  enabled: true
+configmapEnvFromField:
+  - configMapName: milvus-mcp-config
+
+############Pod Volumes and Volume Mounts Section##############
+
+customVolumeMounts:
+  enabled: false
+  volumeMountFields:
+    - name: cdn-pem-key-volume
+      mountPath: /etc/secrets/cloudfront
+      readOnly: true
+
+# secretMounts: 
+#   enabled: false
+#   secretNames: 
+#     - name: cdn-pem-key-volume  #Must Match volumemounts name mentioned above in customVolumeMounts section
+#       secret:
+#         secretName: cloudfront-secret
+
+# customVolumeMounts:
+#   enabled: false
+#   volumeMountFields:
+#     - name: test-pvc-volume
+#       mountPath: /home/data
+
+customVolumes:
+  enabled: false
+  customVolumeClaimNames:
+    - name: cdn-pem-key-volume
+      secret:
+        secretName: neumpapi-secrets 
+        items:
+          - key: CLOUDFRONT_PRIV_KEY
+            path: private_key.pem
+
+#############Generic Container Values############
+
+Ports:
+- containerPort: 8000
+  protocol: TCP
+
+#############Generic Pod Values###################
+
+resources:
+  # We usually recommend not to specify default resources and to leave this as a conscious
+  # choice for the user. This also increases chances charts run on environments with little
+  # resources, such as Minikube. If you do want to specify resources, uncomment the following
+  # lines, adjust them as necessary, and remove the curly braces after 'resources:'.
+  limits:
+    cpu: 100m
+    memory: 500Mi
+  requests:
+    cpu: 50m
+    memory: 100Mi
+
+###########Configmap File Values###############
+
+configmap:
+  create: true
+  # The name of the configmap to use.
+  # If not set and create is true, a name is generated using the fullname template
+  name: milvus-mcp-config
+  setImmutable: false
+  # Annotations to add to the configmap
+  annotations: {}
+  configmapFromValues:
+    enabled: true
+  configmapContents:
+    MILVUS_HOST: "{{- .Values.global.config.MILVUS_HOST }}"
+    MILVUS_PORT: "{{- .Values.global.config.MILVUS_PORT }}"
+
+
+#############RBAC Values###################
+
+#To disable the token to automatically mounted to the pod after it has been created  
+automountServiceAccountToken:
+  enabled: false
+
+############HPA (HorizontalPodAutoscaler) Section##############
+
+hpa:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 10
+  # average total CPU usage per pod (1-100)
+  targetCPUUtilizationPercentage: 80
+  # average memory usage per pod (100Mi-1Gi)
+  # targetMemoryUtilizationPercentage: 80
+
+#####THE BELOW BLOCKS ARE FOR SERVICE.YAML FILES#####
+#Add the extra service ports from here or uncomment##
+
+service:
+  type: ClusterIP
+
+servicePorts:
+  - port: 8000
+    targetPort: 8000
+    protocol: TCP
+    name: "milvus-mcp"
+
+###########Ingress Values##############
+
+ingress:
+  enabled: false
+  servicePort: 8000
+  annotations:
+    kubernetes.io/ingress.class: nginx
+    #kubernetes.io/tls-acme: "true"
+    nginx.ingress.kubernetes.io/auth-response-headers: X-Auth-Request-Access-Token,X-Auth-Request-Email,
+      X-Auth-Request-User, Authorization, X-Forwarded-Groups,X-Forwarded-Roles
+    # nginx.ingress.kubernetes.io/auth-url: https://$host/oauth2/auth
+    nginx.ingress.kubernetes.io/proxy-body-size: 100m
+    # nginx.ingress.kubernetes.io/limit-connections: "10"
+    # nginx.ingress.kubernetes.io/limit-rpm: "300"
+    # nginx.ingress.kubernetes.io/limit-rps: "5"
+
+    # ---- WebSocket REQUIRED ----
+    nginx.ingress.kubernetes.io/proxy-http-version: "1.1"
+    nginx.ingress.kubernetes.io/upgrade: "websocket"
+    nginx.ingress.kubernetes.io/connection: "Upgrade"
+    nginx.ingress.kubernetes.io/proxy-connect-timeout: "3600"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+    alb.ingress.kubernetes.io/load-balancer-attributes: idle_timeout.timeout_seconds=120
+    nginx.ingress.kubernetes.io/rewrite-target: /$2
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      more_set_headers "X-Xss-Protection: 1; mode=block";
+      more_set_headers "Strict-Transport-Security: max-age=31536000; includeSubDomains; preload" always;
+      more_set_headers "Content-Security-Policy: frame-src 'self'; frame-ancestors 'self'; object-src 'none'";
+    nginx.ingress.kubernetes.io/rewrite-target: /$2
+  path: "/milvusmcp(/|$)(.*)"
+  hosts:
+    - host: "{{- .Values.global.ingress.host }}"
+      paths:
+        - "{{- default `/milvusmcp(/|$)(.*)` .Values.api_base_path }}" #/marketplaceapi(/|$)(.*)
+  tls:
+    - secretName: "{{- .Values.global.tls.secret }}"
+      hosts:
+        - "{{- .Values.global.ingress.host }}"

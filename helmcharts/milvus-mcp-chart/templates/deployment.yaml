@@ -1,0 +1,78 @@
+apiVersion: {{ include "deployment.apiVersion" . }}
+kind: Deployment
+metadata:
+  name: {{ include "common.fullname" . }}
+  labels:
+    {{- include "common.labels" . | nindent 4 }}
+  {{- with .Values.deployment.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  replicas: {{ .Values.deployment.replicaCount }}
+  strategy:
+  {{- if .Values.persistence.enabled }}
+    type: Recreate
+  {{- else }}
+    type: RollingUpdate
+  {{- end }}
+  selector:
+    matchLabels:
+      {{- include "common.selectorLabels" . | nindent 6 }}
+      {{- include "common.appLabels" . | nindent 6 }}
+  template:
+    metadata:
+      {{- with .Values.podAnnotations }}
+      annotations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      labels:
+        {{- include "common.appLabels" . | nindent 8 }}
+        {{- include "common.selectorLabels" . | nindent 8 }}
+    spec:
+      {{- if .Values.initcontainers.enabled }}
+      initContainers:
+        {{- with .Values.initcontainersfields }}
+          {{- tpl (toYaml . | nindent 6) $ }}
+        {{- end }}
+      {{- end }}
+
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+
+      {{- if .Values.automountServiceAccountToken }}
+      automountServiceAccountToken: {{ .Values.automountServiceAccountToken.enabled }}
+      {{- end }}
+
+      containers:
+        - name: {{ .Chart.Name }}
+          {{- if .Values.global.twostep.enabled }}
+          image: "{{ default .Values.global.neumpapi.image }}"
+          {{- else }}
+          image: "{{ .Values.image.registry }}{{ default .Values.image.repository .Values.global.image.repository }}{{ .Values.image.name }}:{{ .Values.image.tag }}"
+          {{- end }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+
+          ports:
+          {{- with .Values.Ports }}
+              {{- toYaml . | nindent 10 }}
+          {{- end }}
+          envFrom:
+            - configMapRef:
+                name: milvus-mcp-config
+            - secretRef:
+                name: milvus-mcp-secret
+
+          volumeMounts:
+          {{- if .Values.customVolumeMounts.enabled }}
+              {{- toYaml .Values.customVolumeMounts.volumeMountFields | nindent 12 }}
+          {{- end }}
+
+      volumes:
+      {{- if .Values.customVolumes.enabled }}
+        {{- with .Values.customVolumes.customVolumeClaimNames }}
+          {{- toYaml . | nindent 8 }}
+        {{- end }}
+      {{- end }}
