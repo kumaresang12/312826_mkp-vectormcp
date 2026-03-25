@@ -48,11 +48,7 @@ spec:
 
       containers:
         - name: {{ .Chart.Name }}
-          {{- if .Values.global.twostep.enabled }}
-          image: "{{ default .Values.global.neumpapi.image }}"
-          {{- else }}
-          image: "{{ .Values.image.registry }}{{ default .Values.image.repository .Values.global.image.repository }}{{ .Values.image.name }}:{{ .Values.image.tag }}"
-          {{- end }}
+          image: "{{ default .Values.global.milvusmcp.image }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
 
           ports:
