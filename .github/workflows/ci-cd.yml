@@ -54,7 +54,7 @@ jobs:
 
       # Build
       ecr-repository: reinvention-ai/vectormcp
-      dockerfile: source/mcp_server/Dockerfile
+      dockerfile: ./source/mcp_server/Dockerfile
       python-version: '3.11'
       skip-tests: true
 
