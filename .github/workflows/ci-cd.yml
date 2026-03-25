@@ -11,7 +11,7 @@
 #
 # =============================================================================
 
-name: Build and Deploy Security Agent
+name: Build and Deploy Milvus mcp
 
 on:
 #   push:
