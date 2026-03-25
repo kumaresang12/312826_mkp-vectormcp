@@ -32,10 +32,10 @@ deployment:
   annotations: {}
   replicaCount: 1
 image:
-  registry: aiindevops.azurecr.io/aiindevops/
-  repository: genaiagents/
-  name: cvescan
-  tag: mcpfive
+  registry: 
+  repository: 
+  name: 
+  tag: 
   pullPolicy: Always
  # Overrides the image tag whose default is the chart appVersion.
 
@@ -144,8 +144,8 @@ configmap:
   configmapFromValues:
     enabled: true
   configmapContents:
-    MILVUS_HOST: "{{- .Values.global.config.MILVUS_HOST }}"
-    MILVUS_PORT: "{{- .Values.global.config.MILVUS_PORT }}"
+    MILVUS_HOST: "milvus.milvus.svc.cluster.local"
+    MILVUS_PORT: "19530"
 
 
 #############RBAC Values###################
