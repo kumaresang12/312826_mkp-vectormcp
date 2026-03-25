@@ -61,7 +61,7 @@ jobs:
 
       # Helm
       helm-release-name: milvus-mcp
-      helm-chart-path: ./helm
+      helm-chart-path: ./helmcharts/milvus-mcp-chart
       helm-namespace: marketplace
       helm-custom-values-path: ./helmcharts/milvus-mcp-chart/milvus-mcp-values.yaml
       image-values-path: global.milvusmcp.image
