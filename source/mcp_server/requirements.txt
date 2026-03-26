@@ -2,4 +2,5 @@ fastmcp>=2.3.1
 fastapi
 uvicorn
 pymilvus
+openai>=1.0.0
 
