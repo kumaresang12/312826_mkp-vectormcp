@@ -71,9 +71,9 @@ jobs:
       values_secrets: |-
         {
           "global.secret_data.AZURE_OPENAI_API_KEY": "${{ secrets.AZURE_OPENAI_API_KEY }}",
-          "global.secret_data.AZURE_OPENAI_API_VERSION": "{{ secrets.AZURE_OPENAI_API_VERSION }}",
-          "global.secret_data.AZURE_OPENAI_EMBEDDING_DEPLOYMENT": "{{ secrets.AZURE_OPENAI_EMBEDDING_DEPLOYMENT }}",
-          "global.secret_data.AZURE_OPENAI_ENDPOINT": "{{ secrets.AZURE_OPENAI_ENDPOINT }}",
-          "global.secret_data.MILVUS_PASSWORD": "{{ secrets.MILVUS_PASSWORD }}",
-          "global.secret_data.MILVUS_USER": "{{ secrets.MILVUS_USER }}"
+          "global.secret_data.AZURE_OPENAI_API_VERSION": "${{ secrets.AZURE_OPENAI_API_VERSION }}",
+          "global.secret_data.AZURE_OPENAI_EMBEDDING_DEPLOYMENT": "${{ secrets.AZURE_OPENAI_EMBEDDING_DEPLOYMENT }}",
+          "global.secret_data.AZURE_OPENAI_ENDPOINT": "${{ secrets.AZURE_OPENAI_ENDPOINT }}",
+          "global.secret_data.MILVUS_PASSWORD": "${{ secrets.MILVUS_PASSWORD }}",
+          "global.secret_data.MILVUS_USER": "${{ secrets.MILVUS_USER }}"
         }
