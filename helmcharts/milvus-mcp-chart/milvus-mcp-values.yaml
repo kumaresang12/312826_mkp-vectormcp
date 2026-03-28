@@ -7,4 +7,4 @@ global:
     MILVUS_PASSWORD: "###MILVUS_PASSWORD###"
     MILVUS_USER: "###MILVUS_USER###"
   milvusmcp:
-    image: "###IMAGE###"
+    image: "###milvusmcp###"
