@@ -1,16 +1,4 @@
 global:
-  image:
-    repository: ""
-  dns:
-    enabled: true
-  twostep:
-    enabled: false
-  tls:
-    secret: "ingress-ssl-cert"
-  ingress:
-    host: ""
-  storageClass: "ebs"
-  serveAshttps: ""
   secret_data:
     AZURE_OPENAI_API_KEY: "###AZURE_OPENAI_API_KEY###"
     AZURE_OPENAI_API_VERSION: "###AZURE_OPENAI_API_VERSION###"
@@ -18,9 +6,5 @@ global:
     AZURE_OPENAI_ENDPOINT: "###AZURE_OPENAI_ENDPOINT###"
     MILVUS_PASSWORD: "###MILVUS_PASSWORD###"
     MILVUS_USER: "###MILVUS_USER###"
-  config:
-    enable: true
-    MILVUS_HOST: "###MILVUS_HOST###"
-    MILVUS_PORT: "###MILVUS_PORT###"
   milvusmcp:
-    image: "###IMAGE###"
+    image: "###milvusmcp###"

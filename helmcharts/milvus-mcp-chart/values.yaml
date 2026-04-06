@@ -5,16 +5,6 @@
 #below are global variables declared in the same way for most of the tools
 
 global:
-  image:
-    repository: ""
-  dns:
-    enabled: false
-  tls:
-    secret: ""
-  ingress:
-    host: ""
-  storageClass: "ebs"
-  serveAshttps: ""
   secret_data:
     AZURE_OPENAI_API_KEY: ""
     AZURE_OPENAI_API_VERSION: ""
@@ -22,10 +12,6 @@ global:
     AZURE_OPENAI_ENDPOINT: ""
     MILVUS_PASSWORD: ""
     MILVUS_USER: ""
-  config:
-    enable: true
-    MILVUS_HOST: ""
-    MILVUS_PORT: ""
 
 deployment:
   # Annotations to add to deployment
