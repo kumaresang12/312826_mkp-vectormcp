@@ -3,7 +3,6 @@ apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
   name: {{ include "common.fullname" . }}
-  namespace: {{ .Values.global.namespace | default "marketplace" }}
   labels:
     {{- include "common.labels" . | nindent 4 }}
 spec:
