@@ -1,79 +1,71 @@
 # =============================================================================
-# CI/CD Workflow: MKP Vector store mcp - Build and Deploy via Helm
+# CI/CD Workflow: MKP Vector Store MCP - Build and Publish
 # =============================================================================
-# Builds the Milvus mcp Docker image, pushes to ECR, and deploys
-# to EKS using Helm charts via the centralized reusable workflow.
+# Builds the Milvus MCP Docker image, pushes to ECR, packages the Helm chart,
+# and publishes the artifact to S3 for environment-agnostic deployment via
+# the centralized deploy-application.yml workflow in 312826_ci-cd.
 #
 # Trigger strategy:
-#   - Push to main/dev: auto-detect environment and deploy
-#   - Push to feat/*/bugfix/*: build only (deploy via manual trigger)
-#   - Manual dispatch: choose environment and force deploy
+#   - Push to main/dev: build and publish artifact
+#   - Push to feat/fix/hotfix/release branches: build and publish artifact
+#   - Pull request to main/dev: build only (no publish)
+#   - Manual dispatch: build and publish with optional version override
+#   - Repository dispatch: triggered by other workflows (e.g., dependency updates)
 #
 # =============================================================================
 
-name: Build and Deploy Milvus mcp
+name: Build Milvus MCP
 
 on:
-#   push:
-#     branches:
-#       - main
-#       - dev
-#       - 'feat/**'
-#       - 'fix/**'
-#       - 'hotfix/**'
-#       - 'release/**'
-#   pull_request:
-#     branches: [main, dev]
+  push:
+    branches:
+      - main
+      - dev
+      - 'feat/**'
+      - 'fix/**'
+      - 'hotfix/**'
+      - 'release/**'
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+
+  pull_request:
+    branches: [main, dev]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+
   workflow_dispatch:
     inputs:
-      environment:
-        description: 'Target environment (e.g., devops11, prod01)'
-        required: true
-        type: string
-      deploy:
-        description: 'Deploy after build'
+      version-override:
+        description: 'Override version (leave empty for auto)'
         required: false
-        type: boolean
-        default: true
+        type: string
+
+  repository_dispatch:
+    types: [build]
 
 permissions:
-  id-token: write
   contents: read
-  security-events: write
+  id-token: write
 
 jobs:
-  build-deploy:
-    uses: Accenture-NEU/312826_ci-cd/.github/workflows/py-helm-build-deploy.yml@dev
+  build:
+    name: Build and Publish
+    uses: Accenture-NEU/312826_ci-cd/.github/workflows/py-build-publish.yml@dev
     with:
-      # Environment
-      environment: ${{ inputs.environment || '' }}
-      deploy: ${{ inputs.deploy || false }}
-      caller-ref: ${{ github.ref }}
-      caller-ref-name: ${{ github.ref_name }}
-      pr-number: ${{ github.event.pull_request.number || '' }}
-
-      # Build
+      app-name: milvus-mcp
       ecr-repository: reinvention-ai/vectormcp
-      dockerfile: ./source/mcp_server/Dockerfile
+      working-directory: .
+      dockerfile: source/mcp_server/Dockerfile
       docker-context: source/mcp_server
       python-version: '3.11'
       skip-tests: true
-
-      # Helm
-      helm-release-name: milvus-mcp
-      helm-chart-path: ./helmcharts/milvus-mcp-chart
-      helm-namespace: marketplace
-      helm-custom-values-path: ./helmcharts/milvus-mcp-chart/milvus-mcp-values.yaml
-      image-values-path: global.milvusmcp.image
-
-    secrets:
-      # Secrets as JSON — keys are Helm value paths
-      values_secrets: |-
-        {
-          "global.secret_data.AZURE_OPENAI_API_KEY": "${{ secrets.AZURE_OPENAI_API_KEY }}",
-          "global.secret_data.AZURE_OPENAI_API_VERSION": "${{ secrets.AZURE_OPENAI_API_VERSION }}",
-          "global.secret_data.AZURE_OPENAI_EMBEDDING_DEPLOYMENT": "${{ secrets.AZURE_OPENAI_EMBEDDING_DEPLOYMENT }}",
-          "global.secret_data.AZURE_OPENAI_ENDPOINT": "${{ secrets.AZURE_OPENAI_ENDPOINT }}",
-          "global.secret_data.MILVUS_PASSWORD": "${{ secrets.MILVUS_PASSWORD }}",
-          "global.secret_data.MILVUS_USER": "${{ secrets.MILVUS_USER }}"
-        }
+      deployment-type: helm
+      manifests-path: helmcharts/milvus-mcp-chart/
+      deploy-values-path: deploy/
+      version-override: ${{ inputs.version-override || github.event.client_payload.version || '' }}
+      caller-ref: ${{ github.event.client_payload.ref || github.ref }}
+      caller-ref-name: ${{ github.event.client_payload.ref_name || github.ref_name }}
+      caller-sha: ${{ github.event.client_payload.sha || github.sha }}
+    secrets: inherit

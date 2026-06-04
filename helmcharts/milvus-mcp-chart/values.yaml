@@ -5,30 +5,23 @@
 #below are global variables declared in the same way for most of the tools
 
 global:
-  secret_data:
-    AZURE_OPENAI_API_KEY: ""
-    AZURE_OPENAI_API_VERSION: ""
-    AZURE_OPENAI_EMBEDDING_DEPLOYMENT: ""
-    AZURE_OPENAI_ENDPOINT: ""
-    MILVUS_PASSWORD: ""
-    MILVUS_USER: ""
+  config: {}
+  secrets: {}
 
 deployment:
   # Annotations to add to deployment
   annotations: {}
   replicaCount: 1
 image:
-  registry: 
-  repository: 
-  name: 
-  tag: 
+  repository: ""
+  tag: ""
   pullPolicy: Always
- # Overrides the image tag whose default is the chart appVersion.
+
+# Static env vars injected into ConfigMap (same across all environments)
+env: {}
 
 api_base_path: "/milvusmcp(/|$)(.*)"
 
-imagePullSecrets:
-- name: acr-regcred
 nameOverride: ""
 fullnameOverride: ""
 
@@ -104,6 +97,20 @@ Ports:
   protocol: TCP
 
 #############Generic Pod Values###################
+
+livenessProbe:
+  enabled: true
+  path: /health
+  initialDelaySeconds: 30
+  periodSeconds: 20
+  failureThreshold: 3
+
+readinessProbe:
+  enabled: true
+  path: /health
+  initialDelaySeconds: 15
+  periodSeconds: 10
+  failureThreshold: 3
 
 resources:
   # We usually recommend not to specify default resources and to leave this as a conscious
@@ -202,3 +209,14 @@ ingress:
     - secretName: "{{- .Values.global.tls.secret }}"
       hosts:
         - "{{- .Values.global.ingress.host }}"
+
+############PodDisruptionBudget Values##############
+
+pdb:
+  enabled: false
+  minAvailable: 1
+
+############NetworkPolicy Values##############
+
+networkPolicy:
+  enabled: false
