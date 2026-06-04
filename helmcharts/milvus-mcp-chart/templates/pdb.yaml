@@ -3,7 +3,6 @@ apiVersion: policy/v1
 kind: PodDisruptionBudget
 metadata:
   name: {{ include "common.fullname" . }}
-  namespace: {{ .Values.global.namespace | default "marketplace" }}
   labels:
     {{- include "common.labels" . | nindent 4 }}
 spec:
