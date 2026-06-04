@@ -1,39 +1,30 @@
-# =============================================================================
-# CI/CD Workflow: MKP Vector Store MCP - Build and Publish
+﻿# =============================================================================
+# Build Workflow: MKP Vector Store MCP
 # =============================================================================
 # Builds the Milvus MCP Docker image, pushes to ECR, packages the Helm chart,
 # and publishes the artifact to S3 for environment-agnostic deployment via
 # the centralized deploy-application.yml workflow in 312826_ci-cd.
-#
-# Trigger strategy:
-#   - Push to main/dev: build and publish artifact
-#   - Push to feat/fix/hotfix/release branches: build and publish artifact
-#   - Pull request to main/dev: build only (no publish)
-#   - Manual dispatch: build and publish with optional version override
-#   - Repository dispatch: triggered by other workflows (e.g., dependency updates)
-#
 # =============================================================================
-
 name: Build Milvus MCP
 
 on:
-  push:
-    branches:
-      - main
-      - dev
-      - 'feat/**'
-      - 'fix/**'
-      - 'hotfix/**'
-      - 'release/**'
-    paths-ignore:
-      - '**.md'
-      - 'docs/**'
+  # push:
+  #   branches:
+  #     - main
+  #     - dev
+  #     - 'feat/**'
+  #     - 'fix/**'
+  #     - 'hotfix/**'
+  #     - 'release/**'
+  #   paths-ignore:
+  #     - '**.md'
+  #     - 'docs/**'
 
-  pull_request:
-    branches: [main, dev]
-    paths-ignore:
-      - '**.md'
-      - 'docs/**'
+  # pull_request:
+  #   branches: [main, dev]
+  #   paths-ignore:
+  #     - '**.md'
+  #     - 'docs/**'
 
   workflow_dispatch:
     inputs:
@@ -46,26 +37,52 @@ on:
     types: [build]
 
 permissions:
-  contents: read
   id-token: write
+  contents: read
+  security-events: write
 
 jobs:
   build:
-    name: Build and Publish
+    name: Build & Publish
     uses: Accenture-NEU/312826_ci-cd/.github/workflows/py-build-publish.yml@dev
     with:
+      # ════════════════════════════════════════════════════════════════════════
+      # APPLICATION IDENTITY
+      # ════════════════════════════════════════════════════════════════════════
       app-name: milvus-mcp
       ecr-repository: reinvention-ai/vectormcp
-      working-directory: .
+
+      # ════════════════════════════════════════════════════════════════════════
+      # SOURCE CONFIGURATION
+      # ════════════════════════════════════════════════════════════════════════
+      working-directory: '.'
+      python-version: '3.11'
+
+      # ════════════════════════════════════════════════════════════════════════
+      # TEST & LINT
+      # ════════════════════════════════════════════════════════════════════════
+      skip-tests: true
+
+      # ════════════════════════════════════════════════════════════════════════
+      # DOCKER BUILD
+      # ════════════════════════════════════════════════════════════════════════
       dockerfile: source/mcp_server/Dockerfile
       docker-context: source/mcp_server
-      python-version: '3.11'
-      skip-tests: true
+
+      # ════════════════════════════════════════════════════════════════════════
+      # DEPLOYMENT PACKAGING
+      # Paths relative to working-directory
+      # ════════════════════════════════════════════════════════════════════════
       deployment-type: helm
-      manifests-path: helmcharts/milvus-mcp-chart/
-      deploy-values-path: deploy/
+      manifests-path: 'helmcharts/milvus-mcp-chart/'
+      deploy-values-path: 'deploy/'
+
+      # ════════════════════════════════════════════════════════════════════════
+      # PASS-THROUGH VALUES
+      # ════════════════════════════════════════════════════════════════════════
       version-override: ${{ inputs.version-override || github.event.client_payload.version || '' }}
       caller-ref: ${{ github.event.client_payload.ref || github.ref }}
       caller-ref-name: ${{ github.event.client_payload.ref_name || github.ref_name }}
       caller-sha: ${{ github.event.client_payload.sha || github.sha }}
+
     secrets: inherit
