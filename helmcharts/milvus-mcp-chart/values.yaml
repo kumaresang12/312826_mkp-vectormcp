@@ -5,6 +5,8 @@
 #below are global variables declared in the same way for most of the tools
 
 global:
+  milvusmcp:
+    image: ""
   config: {}
   secrets: {}
 
@@ -93,8 +95,8 @@ customVolumes:
 #############Generic Container Values############
 
 Ports:
-- containerPort: 8000
-  protocol: TCP
+  - containerPort: 8000
+    protocol: TCP
 
 #############Generic Pod Values###################
 
