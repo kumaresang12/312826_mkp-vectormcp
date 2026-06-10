@@ -2,7 +2,7 @@
 apiVersion: policy/v1
 kind: PodDisruptionBudget
 metadata:
-  name: {{ include "common.fullname" . }}
+  name: {{ include "common.name" . }}
   labels:
     {{- include "common.labels" . | nindent 4 }}
 spec:
