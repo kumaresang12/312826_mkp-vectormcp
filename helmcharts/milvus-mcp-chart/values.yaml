@@ -8,7 +8,13 @@ global:
   milvusmcp:
     image: ""
   config: {}
-  secrets: {}
+  secrets:
+    AZURE_OPENAI_API_KEY: ""
+    AZURE_OPENAI_API_VERSION: ""
+    AZURE_OPENAI_EMBEDDING_DEPLOYMENT: ""
+    AZURE_OPENAI_ENDPOINT: ""
+    MILVUS_PASSWORD: ""
+    MILVUS_USER: ""
 
 deployment:
   # Annotations to add to deployment
@@ -101,14 +107,14 @@ Ports:
 #############Generic Pod Values###################
 
 livenessProbe:
-  enabled: true
+  enabled: false
   path: /health
   initialDelaySeconds: 30
   periodSeconds: 20
   failureThreshold: 3
 
 readinessProbe:
-  enabled: true
+  enabled: false
   path: /health
   initialDelaySeconds: 15
   periodSeconds: 10
@@ -142,6 +148,8 @@ configmap:
     MILVUS_HOST: "milvus.milvus.svc.cluster.local"
     MILVUS_PORT: "19530"
 
+secrets:
+  create: true
 
 #############RBAC Values###################
 
