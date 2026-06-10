@@ -1,7 +1,7 @@
 apiVersion: {{ include "deployment.apiVersion" . }}
 kind: Deployment
 metadata:
-  name: {{ include "common.fullname" . }}
+  name: {{ include "common.name" . }}
   labels:
     {{- include "common.labels" . | nindent 4 }}
   {{- with .Values.deployment.annotations }}
@@ -58,10 +58,10 @@ spec:
           {{- end }}
           envFrom:
             - configMapRef:
-                name: milvus-mcp-config
+                name: {{ include "common.name" . }}-config
             {{- if .Values.global.secrets }}
             - secretRef:
-                name: {{ include "common.fullname" . }}-secrets
+                name: {{ include "common.name" . }}-secrets
             {{- end }}
           {{- if .Values.livenessProbe.enabled }}
           livenessProbe:
