@@ -1,0 +1,31 @@
+apiVersion: riai.accenture.com/v1
+kind: PlaceholderValues
+metadata:
+  name: milvus-mcp
+
+values:
+  # From GitHub Secrets
+  # Pattern: "secret://<SECRET_NAME>"
+  # Migrated from values_secrets JSON in legacy py-helm-build-deploy.yml caller
+  AZURE_OPENAI_API_KEY:              "secret://MKP_AZURE_OPENAI_API_KEY"
+  AZURE_OPENAI_API_VERSION:          "secret://MKP_AZURE_OPENAI_API_VERSION"
+  AZURE_OPENAI_EMBEDDING_DEPLOYMENT: "secret://MKP_AZURE_OPENAI_EMBEDDING_DEPLOYMENT"
+  AZURE_OPENAI_ENDPOINT:             "secret://MKP_AZURE_OPENAI_ENDPOINT"
+  MILVUS_PASSWORD:                   "secret://MKP_MILVUS_PASSWORD"
+  MILVUS_USER:                       "secret://MKP_MILVUS_USER"
+
+  # From workflow environment
+  # Pattern: "env://<ENV_VAR_NAME>"
+  # Exported by deployments/applications/milvus-mcp/environments/<type>.yaml
+  # in 312826_ci-cd before placeholder substitution runs
+  ENVIRONMENT: "env://ENVIRONMENT"
+
+# Suggested values for local development only - never used in CI/CD
+localDefaults:
+  AZURE_OPENAI_API_KEY: ""
+  AZURE_OPENAI_API_VERSION: ""
+  AZURE_OPENAI_EMBEDDING_DEPLOYMENT: ""
+  AZURE_OPENAI_ENDPOINT: ""
+  MILVUS_PASSWORD: ""
+  MILVUS_USER: ""
+  ENVIRONMENT: ""

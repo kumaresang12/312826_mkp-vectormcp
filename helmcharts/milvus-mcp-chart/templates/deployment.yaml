@@ -1,7 +1,7 @@
 apiVersion: {{ include "deployment.apiVersion" . }}
 kind: Deployment
 metadata:
-  name: {{ include "common.fullname" . }}
+  name: {{ include "common.name" . }}
   labels:
     {{- include "common.labels" . | nindent 4 }}
   {{- with .Values.deployment.annotations }}
@@ -37,18 +37,19 @@ spec:
         {{- end }}
       {{- end }}
 
-      {{- with .Values.imagePullSecrets }}
-      imagePullSecrets:
-        {{- toYaml . | nindent 8 }}
-      {{- end }}
-
       {{- if .Values.automountServiceAccountToken }}
       automountServiceAccountToken: {{ .Values.automountServiceAccountToken.enabled }}
       {{- end }}
 
       containers:
         - name: {{ .Chart.Name }}
-          image: "{{ default .Values.global.milvusmcp.image }}"
+          {{- if and .Values.image.repository .Values.image.tag }}
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          {{- else if .Values.global.milvusmcp.image }}
+          image: "{{ .Values.global.milvusmcp.image }}"
+          {{- else }}
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          {{- end }}
           imagePullPolicy: {{ .Values.image.pullPolicy }}
 
           ports:
@@ -57,9 +58,29 @@ spec:
           {{- end }}
           envFrom:
             - configMapRef:
-                name: milvus-mcp-config
+                name: {{ include "common.name" . }}-config
+            {{- if .Values.global.secrets }}
             - secretRef:
-                name: milvus-mcp-secret
+                name: {{ include "common.name" . }}-secrets
+            {{- end }}
+          {{- if .Values.livenessProbe.enabled }}
+          livenessProbe:
+            httpGet:
+              path: {{ .Values.livenessProbe.path }}
+              port: {{ (index .Values.Ports 0).containerPort }}
+            initialDelaySeconds: {{ .Values.livenessProbe.initialDelaySeconds }}
+            periodSeconds: {{ .Values.livenessProbe.periodSeconds }}
+            failureThreshold: {{ .Values.livenessProbe.failureThreshold }}
+          {{- end }}
+          {{- if .Values.readinessProbe.enabled }}
+          readinessProbe:
+            httpGet:
+              path: {{ .Values.readinessProbe.path }}
+              port: {{ (index .Values.Ports 0).containerPort }}
+            initialDelaySeconds: {{ .Values.readinessProbe.initialDelaySeconds }}
+            periodSeconds: {{ .Values.readinessProbe.periodSeconds }}
+            failureThreshold: {{ .Values.readinessProbe.failureThreshold }}
+          {{- end }}
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
 
