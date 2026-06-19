@@ -115,7 +115,7 @@ resources:
     memory: 500Mi
   requests:
     cpu: 50m
-    memory: 100Mi
+    memory: 250Mi
 
 ###########Configmap File Values###############
 

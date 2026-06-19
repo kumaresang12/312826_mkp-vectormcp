@@ -60,6 +60,8 @@ spec:
                 name: milvus-mcp-config
             - secretRef:
                 name: milvus-mcp-secret
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
 
           volumeMounts:
           {{- if .Values.customVolumeMounts.enabled }}
