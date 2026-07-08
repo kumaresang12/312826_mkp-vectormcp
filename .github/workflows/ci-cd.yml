@@ -68,7 +68,7 @@ jobs:
 
       # SSM Parameters (mapped to global.config.{KEY} Helm paths)
       ssm-parameters: |
-        LITELLM_KEY=riai/litellm/keys/key-canvas-tenant1
+        LITELLM_KEY=/riai/litellm/keys/key-mkp-tenant1
         LITELLM_URL=/riai/litellm/url
       ssm-fail-on-missing: true
 
