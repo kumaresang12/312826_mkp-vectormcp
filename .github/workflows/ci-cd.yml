@@ -66,14 +66,16 @@ jobs:
       helm-custom-values-path: ./helmcharts/milvus-mcp-chart/milvus-mcp-values.yaml
       image-values-path: global.milvusmcp.image
 
+      # SSM Parameters (mapped to global.config.{KEY} Helm paths)
+      ssm-parameters: |
+        LITELLM_KEY=riai/litellm/keys/key-canvas-tenant1
+        LITELLM_URL=/riai/litellm/url
+      ssm-fail-on-missing: true
+
     secrets:
       # Secrets as JSON — keys are Helm value paths
       values_secrets: |-
         {
-          "global.secret_data.AZURE_OPENAI_API_KEY": "${{ secrets.AZURE_OPENAI_API_KEY }}",
-          "global.secret_data.AZURE_OPENAI_API_VERSION": "${{ secrets.AZURE_OPENAI_API_VERSION }}",
-          "global.secret_data.AZURE_OPENAI_EMBEDDING_DEPLOYMENT": "${{ secrets.AZURE_OPENAI_EMBEDDING_DEPLOYMENT }}",
-          "global.secret_data.AZURE_OPENAI_ENDPOINT": "${{ secrets.AZURE_OPENAI_ENDPOINT }}",
           "global.secret_data.MILVUS_PASSWORD": "${{ secrets.MILVUS_PASSWORD }}",
           "global.secret_data.MILVUS_USER": "${{ secrets.MILVUS_USER }}"
         }
