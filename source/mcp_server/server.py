@@ -244,7 +244,7 @@ async def _embed_text(value: str) -> List[float]:
 
     endpoint = _require_env("LITELLM_ENDPOINT").rstrip("/")
     api_key = _require_env("LITELLM_API_KEY")
-    model = _require_env("LITELLM_EMBEDDING_MODEL")
+    model = _require_env("LITELLM_EMBEDDING_DEPLOYMENT")
     expected_dimension = _get_embedding_dimension()
 
     try:
