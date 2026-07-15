@@ -74,6 +74,10 @@ customVolumeMounts:
       mountPath: /etc/secrets/cloudfront
       readOnly: true
 
+secret_data:
+    LITELLM_EMBEDDING_DEPLOYMENT: "litellm_proxy/text-embedding-ada-002"
+    LITELLM_EMBEDDING_DIMENSION: "1024"
+
 # secretMounts: 
 #   enabled: false
 #   secretNames: 
