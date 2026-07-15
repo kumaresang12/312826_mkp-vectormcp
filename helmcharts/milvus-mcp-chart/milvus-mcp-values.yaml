@@ -1,5 +1,5 @@
 global:
-  secret_data:
+  config:
     LITELLM_API_KEY: "###LITELLM_API_KEY###"
     LITELLM_ENDPOINT: "###LITELLM_OPENAI_ENDPOINT###"
     MILVUS_PASSWORD: "###MILVUS_PASSWORD###"
