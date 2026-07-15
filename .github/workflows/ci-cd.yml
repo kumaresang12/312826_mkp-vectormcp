@@ -76,6 +76,6 @@ jobs:
       # Secrets as JSON — keys are Helm value paths
       values_secrets: |-
         {
-          "global.secret_data.MILVUS_PASSWORD": "${{ secrets.MILVUS_PASSWORD }}",
-          "global.secret_data.MILVUS_USER": "${{ secrets.MILVUS_USER }}"
+          "global.config.MILVUS_PASSWORD": "${{ secrets.MILVUS_PASSWORD }}",
+          "global.config.MILVUS_USER": "${{ secrets.MILVUS_USER }}"
         }
