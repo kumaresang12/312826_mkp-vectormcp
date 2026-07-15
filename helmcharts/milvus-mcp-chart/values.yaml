@@ -7,9 +7,9 @@
 global:
   secret_data:
     LITELLM_API_KEY: ""
-    LITELLM_EMBEDDING_DEPLOYMENT: "litellm_proxy/text-embedding-ada-002"
+    LITELLM_EMBEDDING_DEPLOYMENT: ""
     LITELLM_ENDPOINT: ""
-    LITELLM_EMBEDDING_DIMENSION: "1024"
+    LITELLM_EMBEDDING_DIMENSION: ""
     MILVUS_PASSWORD: ""
     MILVUS_USER: ""
 
