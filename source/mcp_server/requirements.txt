@@ -3,4 +3,4 @@ fastapi
 uvicorn
 pymilvus
 openai>=1.0.0
-litellm==1.80.0
+litellm
