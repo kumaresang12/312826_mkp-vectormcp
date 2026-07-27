@@ -36,11 +36,9 @@ spec:
           {{- tpl (toYaml . | nindent 6) $ }}
         {{- end }}
       {{- end }}
-
       {{- if .Values.automountServiceAccountToken }}
       automountServiceAccountToken: {{ .Values.automountServiceAccountToken.enabled }}
       {{- end }}
-
       containers:
         - name: {{ .Chart.Name }}
           {{- if and .Values.image.repository .Values.image.tag }}
@@ -51,7 +49,6 @@ spec:
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
           {{- end }}
           imagePullPolicy: {{ .Values.image.pullPolicy }}
-
           ports:
           {{- with .Values.Ports }}
               {{- toYaml . | nindent 10 }}
@@ -88,7 +85,6 @@ spec:
           {{- if .Values.customVolumeMounts.enabled }}
               {{- toYaml .Values.customVolumeMounts.volumeMountFields | nindent 12 }}
           {{- end }}
-
       volumes:
       {{- if .Values.customVolumes.enabled }}
         {{- with .Values.customVolumes.customVolumeClaimNames }}
