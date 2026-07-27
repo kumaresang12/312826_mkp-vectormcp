@@ -11,8 +11,10 @@ values:
   # From GitHub Secrets
   # Pattern: "secret://<SECRET_NAME>"
   # Migrated from values_secrets JSON in legacy py-helm-build-deploy.yml caller
-  MILVUS_PASSWORD:         "secret://MKP_MILVUS_PASSWORD"
-  MILVUS_USER:             "secret://MKP_MILVUS_USER"
+  MILVUS_PASSWORD:                 "secret://MKP_MILVUS_PASSWORD"
+  MILVUS_USER:                     "secret://MKP_MILVUS_USER"
+  LITELLM_EMBEDDING_DEPLOYMENT:    "litellm_proxy/bedrock-amazon-titan-embed-text-v2"
+  LITELLM_EMBEDDING_DIMENSION:     "1024"
 
   # From workflow environment
   # Pattern: "env://<ENV_VAR_NAME>"
