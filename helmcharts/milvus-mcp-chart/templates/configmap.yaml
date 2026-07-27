@@ -17,12 +17,11 @@ immutable: true
 {{- end }}
 {{- end }}
 data:
-  {{- range $key, $value := .Values.env }}
-  {{ $key }}: {{ $value | quote }}
+{{- if .Values.configmap.configmapFromValues.enabled }}
+    {{- with .Values.configmap.configmapContents }}
+    {{- range $key, $value := . }}
+    {{- printf "%s: %s" $key (tpl $value $ | quote) | nindent 2 }}
+    {{- end }}
   {{- end }}
-  {{- range $key, $value := .Values.global.config }}
-  {{- if not (kindIs "map" $value) }}
-  {{ $key }}: {{ $value | quote }}
-  {{- end }}
-  {{- end }}
+{{- end }}
 {{- end }}
