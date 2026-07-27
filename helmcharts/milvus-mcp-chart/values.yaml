@@ -10,9 +10,9 @@ global:
   config: {}
   secrets:
     LITELLM_API_KEY: ""
-    LITELLM_EMBEDDING_DEPLOYMENT: ""
+    LITELLM_EMBEDDING_DEPLOYMENT: "litellm_proxy/bedrock-amazon-titan-embed-text-v2"
     LITELLM_ENDPOINT: ""
-    LITELLM_EMBEDDING_DIMENSION: ""
+    LITELLM_EMBEDDING_DIMENSION: "1024"
     MILVUS_PASSWORD: ""
     MILVUS_USER: ""
 
@@ -97,10 +97,6 @@ customVolumes:
         items:
           - key: CLOUDFRONT_PRIV_KEY
             path: private_key.pem
-
-secret_data:
-  LITELLM_EMBEDDING_DEPLOYMENT: "litellm_proxy/bedrock-amazon-titan-embed-text-v2"
-  LITELLM_EMBEDDING_DIMENSION: "1024"
 
 #############Generic Container Values############
 
