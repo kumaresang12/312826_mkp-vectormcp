@@ -4,15 +4,15 @@ metadata:
   name: milvus-mcp
 
 values:
+  #### From SSM Parameter Store ################################
+  LITELLM_API_KEY:         "ssm:///${ENVIRONMENT}/riai/litellm/keys/key-mkp-tenant1"
+  LITELLM_ENDPOINT:        "ssm:///${ENVIRONMENT}/riai/litellm/url"
+
   # From GitHub Secrets
   # Pattern: "secret://<SECRET_NAME>"
   # Migrated from values_secrets JSON in legacy py-helm-build-deploy.yml caller
-  AZURE_OPENAI_API_KEY:              "secret://MKP_AZURE_OPENAI_API_KEY"
-  AZURE_OPENAI_API_VERSION:          "secret://MKP_AZURE_OPENAI_API_VERSION"
-  AZURE_OPENAI_EMBEDDING_DEPLOYMENT: "secret://MKP_AZURE_OPENAI_EMBEDDING_DEPLOYMENT"
-  AZURE_OPENAI_ENDPOINT:             "secret://MKP_AZURE_OPENAI_ENDPOINT"
-  MILVUS_PASSWORD:                   "secret://MKP_MILVUS_PASSWORD"
-  MILVUS_USER:                       "secret://MKP_MILVUS_USER"
+  MILVUS_PASSWORD:         "secret://MKP_MILVUS_PASSWORD"
+  MILVUS_USER:             "secret://MKP_MILVUS_USER"
 
   # From workflow environment
   # Pattern: "env://<ENV_VAR_NAME>"
@@ -22,10 +22,8 @@ values:
 
 # Suggested values for local development only - never used in CI/CD
 localDefaults:
-  AZURE_OPENAI_API_KEY: ""
-  AZURE_OPENAI_API_VERSION: ""
-  AZURE_OPENAI_EMBEDDING_DEPLOYMENT: ""
-  AZURE_OPENAI_ENDPOINT: ""
+  LITELLM_API_KEY: ""
+  LITELLM_ENDPOINT: ""
   MILVUS_PASSWORD: ""
   MILVUS_USER: ""
   ENVIRONMENT: ""

@@ -1,4 +1,4 @@
-# Default values for <Enter the Tool Name here>.
+ Default values for <Enter the Tool Name here>.
 # This is a YAML-formatted file.
 # Declare variables to be passed into your templates.
 
@@ -9,10 +9,10 @@ global:
     image: ""
   config: {}
   secrets:
-    AZURE_OPENAI_API_KEY: ""
-    AZURE_OPENAI_API_VERSION: ""
-    AZURE_OPENAI_EMBEDDING_DEPLOYMENT: ""
-    AZURE_OPENAI_ENDPOINT: ""
+    LITELLM_API_KEY: ""
+    LITELLM_EMBEDDING_DEPLOYMENT: ""
+    LITELLM_ENDPOINT: ""
+    LITELLM_EMBEDDING_DIMENSION: ""
     MILVUS_PASSWORD: ""
     MILVUS_USER: ""
 
@@ -97,6 +97,10 @@ customVolumes:
         items:
           - key: CLOUDFRONT_PRIV_KEY
             path: private_key.pem
+
+secret_data:
+    LITELLM_EMBEDDING_DEPLOYMENT: "litellm_proxy/bedrock-amazon-titan-embed-text-v2"
+    LITELLM_EMBEDDING_DIMENSION: "1024"
 
 #############Generic Container Values############
 
