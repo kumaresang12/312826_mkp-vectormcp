@@ -5,7 +5,10 @@
 #below are global variables declared in the same way for most of the tools
 
 global:
-  secret_data:
+  milvusmcp:
+    image: ""
+  config: {}
+  secrets:
     LITELLM_API_KEY: ""
     LITELLM_EMBEDDING_DEPLOYMENT: ""
     LITELLM_ENDPOINT: ""
@@ -18,17 +21,17 @@ deployment:
   annotations: {}
   replicaCount: 1
 image:
-  registry: 
-  repository: 
-  name: 
-  tag: 
+  repository: ""
+  tag: ""
   pullPolicy: Always
- # Overrides the image tag whose default is the chart appVersion.
+
+# Static env vars injected into ConfigMap (same across all environments)
+env:
+  LITELLM_EMBEDDING_DEPLOYMENT: "litellm_proxy/bedrock-amazon-titan-embed-text-v2"
+  LITELLM_EMBEDDING_DIMENSION: "1024"
 
 api_base_path: "/milvusmcp(/|$)(.*)"
 
-imagePullSecrets:
-- name: acr-regcred
 nameOverride: ""
 fullnameOverride: ""
 
@@ -74,10 +77,6 @@ customVolumeMounts:
       mountPath: /etc/secrets/cloudfront
       readOnly: true
 
-secret_data:
-    LITELLM_EMBEDDING_DEPLOYMENT: "litellm_proxy/bedrock-amazon-titan-embed-text-v2"
-    LITELLM_EMBEDDING_DIMENSION: "1024"
-
 # secretMounts: 
 #   enabled: false
 #   secretNames: 
@@ -104,10 +103,24 @@ customVolumes:
 #############Generic Container Values############
 
 Ports:
-- containerPort: 8000
-  protocol: TCP
+  - containerPort: 8000
+    protocol: TCP
 
 #############Generic Pod Values###################
+
+livenessProbe:
+  enabled: false
+  path: /health
+  initialDelaySeconds: 30
+  periodSeconds: 20
+  failureThreshold: 3
+
+readinessProbe:
+  enabled: false
+  path: /health
+  initialDelaySeconds: 15
+  periodSeconds: 10
+  failureThreshold: 3
 
 resources:
   # We usually recommend not to specify default resources and to leave this as a conscious
@@ -137,6 +150,8 @@ configmap:
     MILVUS_HOST: "milvus.milvus.svc.cluster.local"
     MILVUS_PORT: "19530"
 
+secrets:
+  create: true
 
 #############RBAC Values###################
 
@@ -206,3 +221,14 @@ ingress:
     - secretName: "{{- .Values.global.tls.secret }}"
       hosts:
         - "{{- .Values.global.ingress.host }}"
+
+############PodDisruptionBudget Values##############
+
+pdb:
+  enabled: false
+  minAvailable: 1
+
+############NetworkPolicy Values##############
+
+networkPolicy:
+  enabled: false
