@@ -1,0 +1,29 @@
+apiVersion: riai.accenture.com/v1
+kind: PlaceholderValues
+metadata:
+  name: milvus-mcp
+
+values:
+  #### From SSM Parameter Store ################################
+  LITELLM_API_KEY:         "ssm:///${ENVIRONMENT}/riai/litellm/keys/key-mkp-tenant1"
+  LITELLM_ENDPOINT:        "ssm:///${ENVIRONMENT}/riai/litellm/url"
+
+  # From GitHub Secrets
+  # Pattern: "secret://<SECRET_NAME>"
+  # Migrated from values_secrets JSON in legacy py-helm-build-deploy.yml caller
+  MILVUS_PASSWORD:                 "secret://MKP_MILVUS_PASSWORD"
+  MILVUS_USER:                     "secret://MKP_MILVUS_USER"
+
+  # From workflow environment
+  # Pattern: "env://<ENV_VAR_NAME>"
+  # Exported by deployments/applications/milvus-mcp/environments/<type>.yaml
+  # in 312826_ci-cd before placeholder substitution runs
+  ENVIRONMENT: "env://ENVIRONMENT"
+
+# Suggested values for local development only - never used in CI/CD
+localDefaults:
+  LITELLM_API_KEY: ""
+  LITELLM_ENDPOINT: ""
+  MILVUS_PASSWORD: ""
+  MILVUS_USER: ""
+  ENVIRONMENT: ""
