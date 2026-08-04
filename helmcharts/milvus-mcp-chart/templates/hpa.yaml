@@ -2,14 +2,14 @@
 apiVersion: autoscaling/v2beta2
 kind: HorizontalPodAutoscaler
 metadata:
-  name: {{ include "common.fullname" . }}-hpa
+  name: {{ include "common.name" . }}-hpa
 spec:
   maxReplicas: {{ .Values.hpa.maxReplicas }}
   minReplicas: {{ .Values.hpa.minReplicas }}
   scaleTargetRef:
     apiVersion: apps/v1
     kind: Deployment
-    name: {{ include "common.fullname" . }}
+    name: {{ include "common.name" . }}
   metrics:
   {{- if .Values.hpa.targetCPUUtilizationPercentage }}
     - type: Resource

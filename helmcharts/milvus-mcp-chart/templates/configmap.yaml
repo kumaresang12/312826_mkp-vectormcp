@@ -16,7 +16,7 @@ immutable: true
  {{- fail "Immutable field can be set in a configmap starting from kubernetes version v1.19" }}
 {{- end }}
 {{- end }}
-data: 
+data:
 {{- if .Values.configmap.configmapFromValues.enabled }}
     {{- with .Values.configmap.configmapContents }}
     {{- range $key, $value := . }}
